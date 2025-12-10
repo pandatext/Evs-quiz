@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Country Quiz - Grade 1 (With Sound)</title>
+    <style>
+        /* Mobile-Friendly Styles (Same as before) */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f0f8ff; /* Light blue background for kids */
+            color: #333;
+            text-align: center;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #008000; /* Green title */
+            font-size: 1.8em; /* Large font for kids */
+            margin-bottom: 20px;
+        }
+        #question-number {
+            font-size: 1.2em;
+            color: #00008b; /* Navy blue */
+            margin-bottom: 10px;
+        }
+        #question-text {
+            font-size: 1.5em; /* Very large question text */
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+        .option-button {
+            display: block;
+            width: 90%;
+            padding: 15px;
+            margin: 10px auto;
+            font-size: 1.3em;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            background-color: #ffcc00; /* Yellow button */
+            color: #333;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        .option-button:hover {
+            background-color: #ff9900;
+        }
+        .correct {
+            background-color: #00cc66 !important; /* Green for correct */
+            color: white;
+            transform: scale(1.05);
+        }
+        .incorrect {
+            background-color: #ff6666 !important; /* Red for incorrect */
+            color: white;
+            transform: scale(1.05);
+        }
+        #next-button {
+            padding: 12px 30px;
+            font-size: 1.3em;
+            margin-top: 20px;
+            background-color: #4682b4; /* Steel blue */
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: none;
+        }
+        #result-screen {
+            font-size: 1.6em;
+            color: #008000;
+        }
+        #result-screen h2 {
+            font-size: 2em;
+            color: #00008b;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>My Country Quiz (40 Questions)</h1>
+
+    <audio id="correctSound" src="correct.mp3" preload="auto"></audio>
+    <audio id="wrongSound" src="wrong.mp3" preload="auto"></audio>
+
+    <div id="quiz-area">
+        <div id="question-number"></div>
+        <div id="question-text"></div>
+        <div id="options-container"></div>
+        <button id="next-button">Next Question</button>
+    </div>
+
+    <div id="result-screen" style="display: none;">
+        <h2>Quiz Finished!</h2>
+        <p>You answered <span id="final-score"></span> out of 40 correctly.</p>
+        <button class="option-button" onclick="startQuiz()">Play Again</button>
+    </div>
+</div>
+
+<script>
+    const quizQuestions = [
+        { question: "What is our national animal?", options: ["Elephant", "Royal Bengal Tiger"], answer: "Royal Bengal Tiger" },
+        { question: "What is our national bird?", options: ["Peacock", "Lion"], answer: "Peacock" },
+        { question: "What is the name of our national anthem?", options: ["'Vande Mataram'", "'Jana Gana Mana'"], answer: "'Jana Gana Mana'" },
+        { question: "What is the name of our national song?", options: ["'Vande Mataram'", "'Jana Gana Mana'"], answer: "'Vande Mataram'" },
+        { question: "Who wrote our national anthem?", options: ["Mahatma Gandhi", "Guru Rabindranath Tagore"], answer: "Guru Rabindranath Tagore" },
+        { question: "What is our national tree?", options: ["Mango", "Banyan"], answer: "Banyan" },
+        { question: "What is our national flower?", options: ["Rose", "Lotus"], answer: "Lotus" },
+        { question: "What is our national fruit?", options: ["Apple", "Mango"], answer: "Mango" },
+        { question: "What is our national currency?", options: ["Dollar", "Rupee"], answer: "Rupee" },
+        { question: "The national flag is a 'tricolour' flag. How many colours does it have?", options: ["Two", "Three"], answer: "Three" },
+        { question: "What is the national flag also known as?", options: ["Tricolour", "National Emblem"], answer: "Tricolour" },
+        { question: "What do we call festivals celebrated by the whole nation?", options: ["Religious festivals", "National festivals"], answer: "National festivals" },
+        { question: "How many main national festivals do we celebrate?", options: ["Three", "Four"], answer: "Three" },
+        { question: "When is Independence Day celebrated?", options: ["26th January", "15th August"], answer: "15th August" },
+        { question: "When is Republic Day celebrated?", options: ["15th August", "26th January"], answer: "26th January" },
+        { question: "When is Gandhi Jayanti celebrated?", options: ["2nd October", "5th September"], answer: "2nd October" },
+        { question: "Independence Day is celebrated at which place in Delhi?", options: ["Red Fort", "India Gate"], answer: "Red Fort" },
+        { question: "On what date did India become Independent?", options: ["15th August 1947", "26th January 1950"], answer: "15th August 1947" },
+        { question: "On what date did India become a Republic?", options: ["26th January 1950", "15th August 1947"], answer: "26th January 1950" },
+        { question: "Gandhi Jayanti is the birthday of whom?", options: ["Jawaharlal Nehru", "Mahatma Gandhi"], answer: "Mahatma Gandhi" },
+        { question: "In which year was Mahatma Gandhi born?", options: ["1869", "1947"], answer: "1869" },
+        { question: "Where was Gandhi ji born?", options: ["Porbandar in Gujarat", "Delhi"], answer: "Porbandar in Gujarat" },
+        { question: "Is the National Anthem called 'Jana Gana Mana'?", options: ["Yes", "No"], answer: "Yes" },
+        { question: "Is the National Song called 'Vande Mataram'?", options: ["Yes", "No"], answer: "Yes" },
+        { question: "Is the Royal Bengal Tiger our national bird?", options: ["Yes", "No (It's the national animal)"], answer: "No (It's the national animal)" },
+        { question: "Is the Banyan tree our national tree?", options: ["Yes", "No"], answer: "Yes" },
+        { question: "Is the national currency the Rupee?", options: ["Yes", "No"], answer: "Yes" },
+        { question: "Which bird is the national bird: Peacock or Tiger?", options: ["Tiger", "Peacock"], answer: "Peacock" },
+        { question: "Which fruit is the national fruit: Mango or Apple?", options: ["Apple", "Mango"], answer: "Mango" },
+        { question: "Which festival is on 15th August?", options: ["Republic Day", "Independence Day"], answer: "Independence Day" },
+        { question: "Which festival is on 26th January?", options: ["Republic Day", "Gandhi Jayanti"], answer: "Republic Day" },
+        { question: "Which festival is on 2nd October?", options: ["Independence Day", "Gandhi Jayanti"], answer: "Gandhi Jayanti" },
+        { question: "We must stand upright when the National Anthem is played. True or False?", options: ["False", "True"], answer: "True" },
+        { question: "The national flower is the Lotus. True or False?", options: ["False", "True"], answer: "True" },
+        { question: "The national flag has three colours. True or False?", options: ["False", "True"], answer: "True" },
+        { question: "Was Rabindranath Tagore the writer of the National Anthem?", options: ["No", "Yes"], answer: "Yes" },
+        { question: "Is the ₹ symbol for the Rupee?", options: ["No", "Yes"], answer: "Yes" },
+        { question: "India got Independence in 1947. True or False?", options: ["False", "True"], answer: "True" },
+        { question: "India became a Republic in 1950. True or False?", options: ["False", "True"], answer: "True" },
+        { question: "Is Independence Day celebrated at India Gate?", options: ["Yes", "No (It's at Red Fort)"], answer: "No (It's at Red Fort)" }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    const questionNumberEl = document.getElementById('question-number');
+    const questionTextEl = document.getElementById('question-text');
+    const optionsContainerEl = document.getElementById('options-container');
+    const nextButtonEl = document.getElementById('next-button');
+    const quizAreaEl = document.getElementById('quiz-area');
+    const resultScreenEl = document.getElementById('result-screen');
+    const finalScoreEl = document.getElementById('final-score');
+    
+    // NEW: Get audio elements
+    const correctSoundEl = document.getElementById('correctSound');
+    const wrongSoundEl = document.getElementById('wrongSound');
+
+    function loadQuestion() {
+        answered = false;
+        nextButtonEl.style.display = 'none';
+
+        if (currentQuestionIndex >= quizQuestions.length) {
+            showResult();
+            return;
+        }
+
+        const currentQuestion = quizQuestions[currentQuestionIndex];
+        questionNumberEl.textContent = `Question ${currentQuestionIndex + 1} of ${quizQuestions.length}`;
+        questionTextEl.textContent = currentQuestion.question;
+        optionsContainerEl.innerHTML = '';
+
+        // Shuffle options for variation
+        const shuffledOptions = [...currentQuestion.options].sort(() => Math.random() - 0.5);
+
+        shuffledOptions.forEach(option => {
+            const button = document.createElement('button');
+            button.textContent = option;
+            button.classList.add('option-button');
+            button.onclick = () => checkAnswer(button, option, currentQuestion.answer);
+            optionsContainerEl.appendChild(button);
+        });
+    }
+
+    function checkAnswer(selectedButton, selectedOption, correctAnswer) {
+        if (answered) return;
+        answered = true;
+
+        const allButtons = optionsContainerEl.querySelectorAll('.option-button');
+        allButtons.forEach(btn => {
+            btn.style.pointerEvents = 'none'; // Disable all buttons
+            if (btn.textContent === correctAnswer) {
+                btn.classList.add('correct');
+            }
+        });
+
+        if (selectedOption === correctAnswer) {
+            score++;
+            // NEW: Play correct sound
+            correctSoundEl.play(); 
+        } else {
+            selectedButton.classList.add('incorrect');
+            // NEW: Play wrong sound
+            wrongSoundEl.play();
+        }
+
+        nextButtonEl.style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        loadQuestion();
+    }
+
+    function showResult() {
+        quizAreaEl.style.display = 'none';
+        resultScreenEl.style.display = 'block';
+        finalScoreEl.textContent = `${score}`;
+    }
+
+    function startQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        quizAreaEl.style.display = 'block';
+        resultScreenEl.style.display = 'none';
+        loadQuestion();
+    }
+
+    nextButtonEl.onclick = nextQuestion;
+    
+    // Start the quiz when the page loads
+    startQuiz();
+
+</script>
+
+</body>
+</html>
